@@ -9,7 +9,10 @@
 /* ─── PAGE ROUTING ─── */
 const pages = ['home', 'about', 'services', 'sectors', 'gallery', 'contact', 'order'];
 
-function showPage(id) {
+function showPage(id, updateHash = true) {
+  // Validate page id
+  if (!pages.includes(id)) id = 'home';
+
   // Hide all pages
   pages.forEach(p => {
     const el = document.getElementById('page-' + p);
@@ -26,6 +29,11 @@ function showPage(id) {
     if (link) link.classList.toggle('active', p === id);
   });
 
+  // Update URL hash so refresh restores the same page
+  if (updateHash) {
+    history.replaceState(null, '', id === 'home' ? '#' : '#' + id);
+  }
+
   // Scroll to top
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -38,6 +46,20 @@ function showPage(id) {
   // Animate counters on home page
   if (id === 'home') animateCounters();
 }
+
+// ─── Restore page from URL hash on load / back-forward ───
+function restorePageFromHash() {
+  const hash = window.location.hash.replace('#', '').trim();
+  const page = pages.includes(hash) ? hash : 'home';
+  showPage(page, false); // false = don't re-write hash on init
+}
+
+// Run on initial load
+restorePageFromHash();
+
+// Also handle browser back/forward buttons
+window.addEventListener('popstate', restorePageFromHash);
+
 
 /* ─── NAVBAR SCROLL EFFECT ─── */
 const navbar = document.getElementById('navbar');
